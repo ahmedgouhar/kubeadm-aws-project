@@ -1,0 +1,20 @@
+# Local .terraform directories
+**/.terraform/*
+
+# .tfstate files (Contain sensitive infrastructure data)
+*.tfstate
+*.tfstate.*
+
+# Crash log files
+crash.log
+crash.*.log
+
+# Exclude any local TLS keys or sensitive kubeconfig copies if downloaded
+*.pem
+kubeconfig
+.kube/config
+
+# OS generated files
+.DS_Store
+.idea/
+.vscode/

@@ -1,0 +1,55 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nexacart-backend-config
+data:
+  # Global production environment variables for NexaCart
+  PORT: "8080"
+  APP_ENV: "production"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nexacart-backend-deploy
+spec:
+  replicas: 3 # Spreading 3 replicas across our 2 worker nodes for high availability
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 25%
+  selector:
+    matchLabels:
+      app: nexacart
+      tier: backend
+  template:
+    metadata:
+      labels:
+        app: nexacart
+        tier: backend
+    spec:
+      containers:
+      - name: backend-app
+        image: nginx:alpine
+        ports:
+        - containerPort: 8080
+        env:
+        - name: APP_PORT
+          valueFrom:
+            configMapKeyRef:
+              name: nexacart-backend-config
+              key: PORT
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: nexacart-backend-service
+spec:
+  type: NodePort # Exposing the app on every node's IP at a specific port
+  selector:
+    app: nexacart
+    tier: backend
+  ports:
+    - port: 8080
+      targetPort: 8080
+      nodePort: 32080 # Static production node port
